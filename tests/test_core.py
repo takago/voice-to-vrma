@@ -130,3 +130,13 @@ def test_motion_error_not_retried():
                 await VoiceToVRMA(Config(),client=client).generate(AUDIO)
         assert count==1
     asyncio.run(run())
+
+
+def test_motion_sse_event_limit(monkeypatch):
+    from voice_to_vrma import pipeline
+    monkeypatch.setattr(pipeline, 'MAX_SSE_EVENT', 24)
+    async def run():
+        response = httpx.Response(200, text='data: 123456789012345\ndata: 123456789012345\n\n')
+        with pytest.raises(ValueError, match='event too large'):
+            _ = [event async for event in pipeline.sse(response)]
+    asyncio.run(run())

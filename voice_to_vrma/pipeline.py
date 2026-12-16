@@ -10,7 +10,6 @@ import ssl
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 import httpx
 from .config import Config
 
@@ -61,16 +60,24 @@ def validate_vrma(data):
         raise ValueError('invalid GLB/VRMA response')
     return data
 
+MAX_SSE_EVENT = 128 * 1024**2
+
 async def sse(response):
-    lines=[]
+    lines=[]; size=0
     name=''
     async for line in response.aiter_lines():
+        if len(line)>MAX_SSE_EVENT:
+            raise ValueError('motion SSE line too large')
         if not line:
             if lines:
                 yield name,'\n'.join(lines)
-            lines=[]; name=''
+            lines=[]; name=''; size=0
         elif line.startswith('data:'):
-            lines.append(line[5:].lstrip(' '))
+            value=line[5:].lstrip(' ')
+            size+=len(value)+1
+            if size>MAX_SSE_EVENT:
+                raise ValueError('motion SSE event too large')
+            lines.append(value)
         elif line.startswith('event:'):
             name=line[6:].strip()
     if lines: yield name,'\n'.join(lines)
