@@ -1,0 +1,43 @@
+# base_url は /v1 まで．各 api_key にキーを直接記述できる．
+# 空欄の場合は対応する *_API_KEY 環境変数を利用する．
+# TLS はシステムの CA 証明書を使用する．
+asr:
+  api_key: ""
+  base_url: http://127.0.0.1:28765/v1
+  model: whisper
+  language: auto
+  timeout: 60
+  retries: 2
+llm:
+  api_key: ""
+  base_url: http://127.0.0.1:28765/v1
+  model: gemma4
+  reasoning_effort: none
+  command_only: true
+  json_mode: false
+  timeout: 60
+  retries: 2
+motion:
+  api_key: ""
+  base_url: http://127.0.0.1:28003/v1
+  model: ardy
+  duration: 4
+  steps: 4
+  stream: false
+  timeout: 600
+  retries: 0
+  # extra: {continuous: true} # サーバの仕様に合わせて指定
+  extra: {}
+audio:
+  device: null
+  queue_size: 256
+  job_queue_size: 8
+  max_file_mb: 25
+vad:
+  enabled: true
+  threshold: 0.5
+  pre_roll_ms: 1000
+  post_roll_ms: 200
+  silence_ms: 600
+  min_speech_ms: 250
+  max_speech_ms: 30000

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "voice-to-vrma"
+version = "0.4.1"
+description = "Voice commands to VRM animations via OpenAI-compatible APIs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["httpx>=0.27,<1", "PyYAML>=6,<7"]
+[project.optional-dependencies]
+mic = ["sounddevice>=0.4.6,<1", "silero-vad>=5.1,<7", "onnxruntime>=1.17,<2"]
+test = ["pytest>=8,<10"]
+[project.scripts]
+voice-to-vrma = "voice_to_vrma.cli:main"
+[tool.setuptools.packages.find]
+include = ["voice_to_vrma*"]
