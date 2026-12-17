@@ -117,3 +117,7 @@ python -m voice_to_vrma --help
 モックAPIと合成PCMによるテストを収録しています．実サーバの接続確認は上記ファイル入力・マイク入力のコマンドで行ってください．公開READMEに基づく実装で，実サーバの応答・音声認識品質・マイク実機は未検証です．
 
 MIT License．依存ライブラリ・バックエンド・モデルにはそれぞれのライセンスが適用されます．
+
+## v0.5.0 — 共通姿勢セッション
+
+`VoiceToVRMA.generate()` および `render()` は任意の `session_id`，`initial_pose`，`target_pose` を受け付けます．VRM-Motion-Engine v0.11.0に引き渡し，音声認識・指示抽出後の生成で開始姿勢を共有します．`motion.extra.session_id` を設定した既存の連続SDK処理でも利用可能です．セッションはクライアント側の姿勢WebSocketで維持してください．

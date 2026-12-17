@@ -70,7 +70,7 @@ class Config:
                 raise ValueError('invalid timeout or retries')
         if not 1 <= self.motion.steps <= 10 or not 0 < self.motion.duration <= 60:
             raise ValueError('motion: steps 1–10, duration >0 and <=60')
-        if set(self.motion.extra) - {'continuous','segments','low_latency','initialPose','targetPose','waypoints'}:
+        if set(self.motion.extra) - {'continuous','segments','low_latency','initialPose','targetPose','waypoints','session_id'}:
             raise ValueError('unsupported motion.extra field')
         v = self.vad
         if not 0 < v.threshold < 1 or not 0 <= v.post_roll_ms <= v.silence_ms or not 0 <= v.pre_roll_ms <= 10000 or not 32 <= v.min_speech_ms <= v.max_speech_ms <= 120000 or v.silence_ms < 32:

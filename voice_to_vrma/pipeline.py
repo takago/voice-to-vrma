@@ -162,7 +162,7 @@ class VoiceToVRMA:
         timings['llm']=time.perf_counter()-start
         await emit(on_event,'llm.completed',{'prompt':prompt,'is_motion':is_motion,'duration':default,'seconds':timings['llm']},job_id)
         return Plan(transcript,prompt,default,is_motion,timings)
-    async def render(self,plan,*,stream=None,on_event=None,job_id=''):
+    async def render(self,plan,*,stream=None,on_event=None,job_id='',session_id=None,initial_pose=None,target_pose=None):
         if not plan.is_motion:
             result=Result(plan.transcript,plan.prompt,plan.duration,None,dict(plan.timings),True)
             await emit(on_event,'skipped',job_id=job_id)
@@ -170,6 +170,9 @@ class VoiceToVRMA:
         m=self.config.motion
         stream=m.stream if stream is None else stream
         payload={'model':m.model,'input':plan.prompt,'duration':plan.duration,'steps':m.steps,'response_format':'vrma','stream':stream,**m.extra}
+        if session_id is not None:payload['session_id']=session_id
+        if initial_pose is not None:payload['initialPose']=initial_pose
+        if target_pose is not None:payload['targetPose']=target_pose
         if m.seed is not None: payload['seed']=m.seed
         start=time.perf_counter()
         await emit(on_event,'motion.started',{'duration':plan.duration},job_id)
@@ -198,9 +201,9 @@ class VoiceToVRMA:
         result=Result(plan.transcript,plan.prompt,plan.duration,data,timings)
         await emit(on_event,'motion.completed',{'bytes':len(data),'seconds':timings['motion']},job_id)
         return result
-    async def generate(self,source,*,filename=None,duration=None,stream=None,on_event=None,job_id=''):
+    async def generate(self,source,*,filename=None,duration=None,stream=None,on_event=None,job_id='',session_id=None,initial_pose=None,target_pose=None):
         if self.client is None:
             async with self:
-                return await self.generate(source,filename=filename,duration=duration,stream=stream,on_event=on_event,job_id=job_id)
+                return await self.generate(source,filename=filename,duration=duration,stream=stream,on_event=on_event,job_id=job_id,session_id=session_id,initial_pose=initial_pose,target_pose=target_pose)
         plan=await self.prepare(source,filename=filename,duration=duration,on_event=on_event,job_id=job_id)
-        return await self.render(plan,stream=stream,on_event=on_event,job_id=job_id)
+        return await self.render(plan,stream=stream,on_event=on_event,job_id=job_id,session_id=session_id,initial_pose=initial_pose,target_pose=target_pose)
